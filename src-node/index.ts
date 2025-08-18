@@ -1,7 +1,8 @@
-import {isTest1Valid, isTest2Valid} from './test.ts'
+// import { } from './test.ts'
 
-console.log("Hello from nodejs!!" + JSON.stringify(process.versions, null, 2));
+console.log("Hello from nodejs!!" + process.version);
 
 
-console.log(isTest1Valid);
-console.log(isTest2Valid);
+globalThis.handleEvt = (id: number, payload: string) => {
+    console.log(`Handling event ${id} with payload: ${payload}`);
+}
