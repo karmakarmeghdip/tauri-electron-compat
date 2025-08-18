@@ -1,4 +1,4 @@
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 mod node;
 
@@ -22,10 +22,19 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let rt = node::Runtime::init()?;
-            app.manage(std::sync::Mutex::new(AppData { rt }));
             let window = app.get_webview_window("main").ok_or("No main window")?;
 
-            window.open_devtools();
+            rt.register_event_handler(move |payload| {
+                println!("Received event from Node.js: {}", payload);
+                window
+                    .emit_str("node-event", "Hello from Rust!".to_string())
+                    .unwrap();
+                // window.emit_str("node-event", payload.to_string()).unwrap();
+                window
+                    .eval(format!("console.log('Received from Node.js: {}')", payload))
+                    .unwrap();
+            });
+            app.manage(std::sync::Mutex::new(AppData { rt }));
             Ok(())
         })
         .on_webview_event(|w, e| {
